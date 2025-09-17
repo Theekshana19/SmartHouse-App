@@ -1,0 +1,204 @@
+<div class="profile-container">
+    <!-- Loading state -->
+    <div *ngIf="loading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading profile...</p>
+    </div>
+    
+    <!-- Error state -->
+    <div *ngIf="error" class="error-message">
+      <i class="fa fa-exclamation-circle"></i>
+      <p>{{ error }}</p>
+    </div>
+    
+    <!-- Profile content -->
+    <div *ngIf="user && !loading" class="profile-content">
+      <div class="profile-header">
+        <div class="profile-cover"></div>
+        
+        <div class="profile-info">
+          <div class="profile-picture" *ngIf="" [style.background-color]="getRandomColor()">
+            <span class="initials">{{ getInitials() }}</span>
+          </div>
+          <img *ngIf="" [src]="" alt="Profile picture" class="profile-picture-img">
+          
+          <div class="profile-details">
+            <h1>{{ user.firstName }} {{ user.lastName }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+            <p class="profile-member-since">Member since {{ stats.joinedDate }}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="profile-body">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="profile-card">
+              <div class="card-header">
+                <h2>Personal Information</h2>
+                <button class="edit-button" (click)="toggleEdit()">
+                  <i class="fa" [class.fa-edit]="!isEditing" [class.fa-times]="isEditing"></i>
+                  {{ isEditing ? 'Cancel' : 'Edit' }}
+                </button>
+              </div>
+              <div class="card-body">
+                <form *ngIf="isEditing" [formGroup]="updateForm" (ngSubmit)="onSubmit()" class="update-form">
+                  <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" formControlName="firstName" class="form-control">
+                    <div class="error-message" *ngIf="updateForm.get('firstName')?.invalid && updateForm.get('firstName')?.touched">
+                      First name is required
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" formControlName="lastName" class="form-control">
+                    <div class="error-message" *ngIf="updateForm.get('lastName')?.invalid && updateForm.get('lastName')?.touched">
+                      Last name is required
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" formControlName="email" class="form-control">
+                    <div class="error-message" *ngIf="updateForm.get('email')?.invalid && updateForm.get('email')?.touched">
+                      Please enter a valid email
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" formControlName="phone" class="form-control">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" formControlName="address" class="form-control"></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn-save" [disabled]="updateForm.invalid || loading">
+                      <i class="fa fa-save"></i> Save Changes
+                    </button>
+                  </div>
+
+                  <div class="alert alert-success" *ngIf="updateSuccess">
+                    Profile updated successfully!
+                  </div>
+                  <div class="alert alert-danger" *ngIf="updateError">
+                    {{ updateError }}
+                  </div>
+                </form>
+
+                <div *ngIf="!isEditing" class="info-group">
+                  <label><i class="fa fa-envelope"></i> Email</label>
+                  <p>{{ user.email }}</p>
+                </div>
+                
+                <div *ngIf="!isEditing" class="info-group">
+                  <label><i class="fa fa-phone"></i> Phone</label>
+                  <p>{{ user.phone || 'Not provided' }}</p>
+                </div>
+                
+                <div *ngIf="!isEditing" class="info-group">
+                  <label><i class="fa fa-map-marker-alt"></i> Address</label>
+                  <p>{{ user.address || 'Not provided' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-8">
+            <div class="profile-card">
+              <div class="card-header">
+                <h2>Smart Home Statistics</h2>
+              </div>
+              <div class="card-body">
+                <div class="stats-container">
+                  <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #4285f4;">
+                      <i class="fa fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="stat-info">
+                      <span class="stat-value">{{ stats.totalBills }}</span>
+                      <span class="stat-label">Utility Bills</span>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #34a853;">
+                      <i class="fa fa-map-marker-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                      <span class="stat-value">{{ stats.totalLocations }}</span>
+                      <span class="stat-label">Locations</span>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #ea4335;">
+                      <i class="fa fa-plug"></i>
+                    </div>
+                    <div class="stat-info">
+                      <span class="stat-value">{{ stats.totalDevices }}</span>
+                      <span class="stat-label">Connected Devices</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="profile-card">
+              <div class="card-header">
+                <h2>Recent Activity</h2>
+              </div>
+              <div class="card-body">
+                <ul class="activity-list">
+                  <li class="activity-item">
+                    <div class="activity-icon" style="background-color: #4285f4;">
+                      <i class="fa fa-plus"></i>
+                    </div>
+                    <div class="activity-details">
+                      <p class="activity-text">Added a new utility bill</p>
+                      <span class="activity-time">2 days ago</span>
+                    </div>
+                  </li>
+                  
+                  <li class="activity-item">
+                    <div class="activity-icon" style="background-color: #34a853;">
+                      <i class="fa fa-check"></i>
+                    </div>
+                    <div class="activity-details">
+                      <p class="activity-text">Marked electricity bill as paid</p>
+                      <span class="activity-time">5 days ago</span>
+                    </div>
+                  </li>
+                  
+                  <li class="activity-item">
+                    <div class="activity-icon" style="background-color: #fbbc05;">
+                      <i class="fa fa-home"></i>
+                    </div>
+                    <div class="activity-details">
+                      <p class="activity-text">Added a new location: "Living Room"</p>
+                      <span class="activity-time">1 week ago</span>
+                    </div>
+                  </li>
+                  
+                  <li class="activity-item">
+                    <div class="activity-icon" style="background-color: #ea4335;">
+                      <i class="fa fa-lightbulb"></i>
+                    </div>
+                    <div class="activity-details">
+                      <p class="activity-text">Connected a new smart light</p>
+                      <span class="activity-time">2 weeks ago</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,323 @@
+/* signup.component.scss - Improved for better responsiveness */
+.signup-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh; /* Changed from height to min-height */
+  background: linear-gradient(135deg, #35a9db 0%, #1976d2 100%);
+  padding: 20px; /* Added padding for mobile */
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 500px; /* Slightly increased max-width */
+  background-color: white;
+  border-radius: 10px; /* Slightly more rounded corners */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); /* Enhanced shadow */
+  padding: 30px;
+}
+
+.card-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.card-header h2 {
+  color: #333;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 24px; /* Slightly larger heading */
+  line-height: 1.2; /* Improved line height */
+}
+
+.card-header p {
+  color: #666;
+  font-size: 15px;
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 5px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+  position: relative; /* This helps with error messages */
+  width: 100%;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 14px;
+  color: #444;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 16px 12px 45px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: #fff; /* Explicitly setting background */
+}
+
+.form-control:focus {
+  border-color: #1976d2;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+}
+
+.input-with-icon {
+  position: relative;
+}
+
+.input-with-icon svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+  width: 16px;
+  height: 16px;
+}
+
+/* Special handling for address textarea */
+textarea.form-control {
+  resize: none;
+  min-height: 60px; /* Slightly increased */
+  padding-top: 14px;
+}
+
+.input-with-icon textarea + svg {
+  top: 22px;
+}
+
+/* Enhanced validation styling */
+.is-invalid {
+  border-color: #dc3545;
+  background-image: none; /* Remove any background image browsers might add */
+}
+
+.invalid-feedback {
+  display: block; /* Always show when present */
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+/* Improved checkbox styling */
+.terms-check {
+  margin: 24px 0;
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: flex-start; /* Changed from center to align with the checkmark */
+  position: relative;
+  padding-left: 28px;
+  cursor: pointer;
+  font-size: 14px;
+  user-select: none;
+  color: #444;
+  line-height: 1.4; /* Improved line height for terms text */
+}
+
+.checkbox-container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 18px;
+  width: 18px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.checkbox-container:hover input ~ .checkmark {
+  background-color: #f9f9f9;
+  border-color: #ccc;
+}
+
+.checkbox-container input:checked ~ .checkmark {
+  background-color: #1976d2;
+  border-color: #1976d2;
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.checkbox-container .checkmark:after {
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Position for checkbox error */
+.terms-error {
+  margin-left: 28px;
+}
+
+.terms-text {
+  margin-left: 8px;
+}
+
+/* Improved button styling */
+.btn {
+  cursor: pointer;
+  padding: 14px 16px; /* Slightly taller */
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 16px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary {
+  background-color: #1976d2;
+  color: white;
+  box-shadow: 0 4px 8px rgba(25, 118, 210, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: #1565c0;
+  box-shadow: 0 6px 12px rgba(25, 118, 210, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(25, 118, 210, 0.2);
+}
+
+.btn-primary:disabled {
+  background-color: #a1c4e6;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-block {
+  width: 100%;
+  display: block;
+}
+
+/* Alert styling */
+.alert {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.alert-danger {
+  background-color: rgba(220, 53, 69, 0.1);
+  border: 1px solid rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+}
+
+.alert svg {
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+/* Login link */
+.mt-3 {
+  margin-top: 24px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+a {
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+a:hover {
+  text-decoration: underline;
+  color: #1565c0;
+}
+
+/* Spinner */
+.spinner-border {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: text-bottom;
+  border: 0.2em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spinner-border 0.75s linear infinite;
+}
+
+@keyframes spinner-border {
+  to { transform: rotate(360deg); }
+}
+
+.mr-1 {
+  margin-right: 0.5rem;
+}
+
+/* Better responsive adjustments */
+@media (max-width: 576px) {
+  .signup-card {
+    padding: 20px;
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 10px;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .card-header h2 {
+    font-size: 20px;
+  }
+  
+  .btn {
+    padding: 12px 16px;
+  }
+  
+  .form-group {
+    margin-bottom: 16px;
+  }
+}
+
+/* Ensure the SVG icon is correctly positioned in textarea */
+.address-textarea + svg {
+  top: 22px !important;
+  transform: none !important;
+}

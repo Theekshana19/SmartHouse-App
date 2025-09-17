@@ -1,0 +1,222 @@
+<div class="container mx-auto p-4">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-semibold text-gray-800">Item Management</h1>
+    <div class="flex space-x-3">
+      <button (click)="generateReport()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md flex items-center transition duration-200">
+        <i class="fas fa-file-pdf mr-2"></i>
+        Generate Report
+      </button>
+      <a routerLink="/items/add" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md flex items-center transition duration-200">
+        <i class="fas fa-plus mr-2"></i>
+        Add New Item
+      </a>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded relative mb-6" role="alert">
+    <span class="block sm:inline">{{ error }}</span>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="bg-white shadow-md rounded-lg p-4 mb-6">
+    <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+      <!-- Search -->
+      <div class="flex-1">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <i class="fas fa-search text-gray-400"></i>
+          </div>
+          <input 
+            type="text" 
+            [(ngModel)]="searchTerm" 
+            (input)="applyFilters()"
+            placeholder="Search items..." 
+            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+          <button 
+            *ngIf="searchTerm"
+            (click)="searchTerm = ''; applyFilters()" 
+            class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="w-full md:w-48">
+        <select 
+          [(ngModel)]="statusFilter" 
+          (change)="applyFilters()"
+          class="w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="all">All Statuses</option>
+          <option [value]="ItemStatus.Available">Available</option>
+          <option [value]="ItemStatus.InUse">In Use</option>
+          <option [value]="ItemStatus.Maintenance">Maintenance</option>
+          <option [value]="ItemStatus.OutOfStock">OutOfStock</option>
+        </select>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="w-full md:w-48">
+        <select 
+          [(ngModel)]="categoryFilter" 
+          (change)="applyFilters()"
+          class="w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="all">All Categories</option>
+          <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
+        </select>
+      </div>
+
+      <!-- Location Filter -->
+      <div class="w-full md:w-48">
+        <select 
+          [(ngModel)]="locationFilter" 
+          (change)="applyFilters()"
+          class="w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="all">All Locations</option>
+          <option *ngFor="let location of locations" [value]="location.id">{{ location.name }}</option>
+        </select>
+      </div>
+
+      <!-- Clear Filters Button -->
+      <button 
+        (click)="clearFilters()"
+        class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-md flex items-center justify-center transition duration-200"
+      >
+        <i class="fas fa-undo mr-2"></i>
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredItems.length === 0" class="bg-white shadow-md rounded-lg p-8 text-center">
+    <div class="w-16 h-16 mx-auto mb-4 bg-gray-200 rounded-full flex items-center justify-center">
+      <i class="fas fa-box text-gray-500 text-3xl"></i>
+    </div>
+    <h3 class="text-xl font-medium text-gray-900 mb-2">No items found</h3>
+    <p class="text-gray-500 mb-4">
+      {{ items.length === 0 ? 'Start by adding your first item' : 'Try adjusting your filters or search terms' }}
+    </p>
+    <a *ngIf="items.length === 0" routerLink="/items/add" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+      <i class="fas fa-plus mr-2"></i>
+      Add New Item
+    </a>
+  </div>
+
+  <!-- Items Table -->
+  <div *ngIf="!loading && filteredItems.length > 0" class="bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" (click)="updateSort('name')">
+              <div class="flex items-center">
+                Name
+                <span *ngIf="sortBy === 'name'" class="ml-1">
+                  <i *ngIf="sortDirection === 'asc'" class="fas fa-sort-up"></i>
+                  <i *ngIf="sortDirection === 'desc'" class="fas fa-sort-down"></i>
+                </span>
+              </div>
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" (click)="updateSort('category')">
+              <div class="flex items-center">
+                Category
+                <span *ngIf="sortBy === 'category'" class="ml-1">
+                  <i *ngIf="sortDirection === 'asc'" class="fas fa-sort-up"></i>
+                  <i *ngIf="sortDirection === 'desc'" class="fas fa-sort-down"></i>
+                </span>
+              </div>
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" (click)="updateSort('location')">
+              <div class="flex items-center">
+                Location
+                <span *ngIf="sortBy === 'location'" class="ml-1">
+                  <i *ngIf="sortDirection === 'asc'" class="fas fa-sort-up"></i>
+                  <i *ngIf="sortDirection === 'desc'" class="fas fa-sort-down"></i>
+                </span>
+              </div>
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" (click)="updateSort('status')">
+              <div class="flex items-center">
+                Status
+                <span *ngIf="sortBy === 'status'" class="ml-1">
+                  <i *ngIf="sortDirection === 'asc'" class="fas fa-sort-up"></i>
+                  <i *ngIf="sortDirection === 'desc'" class="fas fa-sort-down"></i>
+                </span>
+              </div>
+            </th>
+            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr *ngFor="let item of filteredItems" class="hover:bg-gray-50 transition duration-150">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div class="h-10 w-10 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center">
+                  <img *ngIf="item.imageUrl" [src]="item.imageUrl" alt="{{ item.name }}" class="h-10 w-10 rounded-full object-cover">
+                  <i *ngIf="!item.imageUrl" class="fas fa-box text-gray-400"></i>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900">{{ item.name }}</div>
+                  <div *ngIf="item.serialNumber" class="text-xs text-gray-500">{{ item.serialNumber }}</div>
+                </div>
+                 <!-- ✅ Predicted run-out date display -->
+                 <div *ngIf="runOutLogs && runOutLogs[item.id] && runOutLogs[item.id].length > 0 && runOutLogs[item.id][0]?.predictedRunOutDate" class="text-xs mt-1">
+                  ⏳ Predicted to run out:
+                  <strong>{{ runOutLogs[item.id][0].predictedRunOutDate | date }}</strong>
+                  <span *ngIf="getDaysLeft(runOutLogs[item.id][0].predictedRunOutDate) <= 3" class="text-red-600 font-semibold">
+                    ({{ getDaysLeft(runOutLogs[item.id][0].predictedRunOutDate) }} days left!)
+                  </span>
+                </div>
+                <!-- ✅ End prediction display -->
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">{{ item.categoryName }}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">{{ item.locationName }}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span [class]="'px-2 inline-flex text-xs leading-5 font-semibold rounded-full ' + getStatusClass(item.status)">
+                {{ getStatusLabel(item.status) }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <a [routerLink]="['/items', item.id]" class="text-blue-600 hover:text-blue-900 mx-1" title="View Details">
+                <i class="fas fa-eye"></i>
+              </a>
+              <a [routerLink]="['/items/edit', item.id]" class="text-indigo-600 hover:text-indigo-900 mx-1" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              <button (click)="openRanOutModal(item)" class="text-red-600 hover:text-red-900 mx-1" title="Log Ran Out">
+                <i class="fas fa-box-open"></i>
+              </button>
+            </td>
+            <!-- <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <a [routerLink]="['/items', item.id]" class="text-blue-600 hover:text-blue-900 mx-1" title="View Details">
+                <i class="fas fa-eye"></i>
+              </a>
+              <a [routerLink]="['/items/edit', item.id]" class="text-indigo-600 hover:text-indigo-900 mx-1" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+            </td> -->
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

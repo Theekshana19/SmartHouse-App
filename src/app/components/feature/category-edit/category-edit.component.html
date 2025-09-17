@@ -1,0 +1,151 @@
+<!-- src/app/components/feature/category/category-edit/category-edit.component.html -->
+
+<div class="form-container">
+    <div class="content-wrapper">
+      <div class="form-header">
+        <h1 class="form-title">Edit Category</h1>
+      </div>
+      
+      <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+        <!-- Error message alert -->
+        <div *ngIf="errorMessage" class="error-message-panel">
+          <div class="error-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <span>{{ errorMessage }}</span>
+          <button type="button" class="dismiss-btn" (click)="errorMessage = ''">&times;</button>
+        </div>
+        
+        <!-- Loading state -->
+        <div *ngIf="loading && !submitted" class="loading-panel">
+          <div class="loading-spinner"></div>
+          <span>Loading category data...</span>
+        </div>
+        
+        <div *ngIf="!loading || submitted" class="form-fields">
+          <!-- Name Field -->
+          <div class="form-field">
+            <label for="name" class="field-label">
+              Category Name <span class="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <input 
+                type="text" 
+                id="name" 
+                formControlName="name" 
+                class="field-input"
+                [class.error-input]="submitted && f['name'].errors"
+                placeholder="Enter category name">
+            </div>
+            <div *ngIf="submitted && f['name'].errors" class="validation-error">
+              <span *ngIf="f['name'].errors['required']">Category name is required</span>
+              <span *ngIf="f['name'].errors['minlength']">Name must be at least 2 characters</span>
+              <span *ngIf="f['name'].errors['maxlength']">Name cannot exceed 30 characters</span>
+            </div>
+          </div>
+          
+          <!-- Description Field -->
+          <div class="form-field">
+            <label for="description" class="field-label">Description</label>
+            <div class="input-wrapper">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="21" y1="6" x2="3" y2="6"></line>
+                <line x1="17" y1="12" x2="3" y2="12"></line>
+                <line x1="13" y1="18" x2="3" y2="18"></line>
+              </svg>
+              <textarea
+                id="description"
+                formControlName="description"
+                class="field-input textarea"
+                [class.error-input]="submitted && f['description'].errors"
+                placeholder="Enter category description"></textarea>
+            </div>
+            <div *ngIf="submitted && f['description'].errors" class="validation-error">
+              <span *ngIf="f['description'].errors['maxlength']">Description cannot exceed 200 characters</span>
+            </div>
+          </div>
+          
+          <!-- Color Selection -->
+          <div class="form-field">
+            <label class="field-label">
+              Color <span class="required">*</span>
+            </label>
+            <div class="color-options">
+              <div 
+                *ngFor="let color of predefinedColors" 
+                class="color-option" 
+                [style.backgroundColor]="color"
+                [class.selected]="selectedColor === color"
+                (click)="selectColor(color)">
+              </div>
+            </div>
+            <!-- Hidden input for form validation -->
+            <input type="hidden" formControlName="color">
+            <div *ngIf="submitted && f['color'].errors" class="validation-error">
+              <span *ngIf="f['color'].errors['required']">Please select a color</span>
+            </div>
+          </div>
+          
+          <!-- Icon Selection -->
+          <div class="form-field">
+            <label class="field-label">
+              Icon (Optional)
+            </label>
+            <div class="icon-options">
+              <div 
+                *ngFor="let icon of iconOptions" 
+                class="icon-option" 
+                [class.selected]="selectedIcon === icon.path"
+                (click)="selectIcon(icon.path)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path [attr.d]="icon.path"></path>
+                </svg>
+                <span class="icon-name">{{ icon.name }}</span>
+              </div>
+            </div>
+            <!-- Hidden input for form validation -->
+            <input type="hidden" formControlName="icon">
+          </div>
+          
+          <!-- Preview -->
+          <div class="form-field">
+            <label class="field-label">Preview</label>
+            <div class="category-preview">
+              <div class="preview-header" [style.backgroundColor]="selectedColor">
+                <span class="preview-name">{{ f['name'].value || 'Category Name' }}</span>
+              </div>
+              <div class="preview-body">
+                <div class="preview-icon" *ngIf="selectedIcon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path [attr.d]="selectedIcon"></path>
+                  </svg>
+                </div>
+                <p class="preview-description">{{ f['description'].value || 'Category description will appear here.' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div *ngIf="!loading || submitted" class="form-actions">
+          <button type="button" class="btn btn-cancel" (click)="cancel()">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-save" [disabled]="loading && submitted">
+            <span *ngIf="loading && submitted" class="spinner"></span>
+            <span>Update Category</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

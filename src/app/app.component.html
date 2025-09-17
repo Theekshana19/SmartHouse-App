@@ -1,0 +1,12 @@
+<main>
+
+  <ng-container *ngIf="!isLoginRoute()">
+    <app-header></app-header>
+  </ng-container>
+  <router-outlet/>
+  <ng-container *ngIf="!isLoginRoute()">
+    <app-footer></app-footer>
+  </ng-container>
+  
+
+</main>

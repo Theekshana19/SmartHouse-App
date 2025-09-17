@@ -1,0 +1,206 @@
+<div class="utility-dashboard">
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1><i class="fas fa-file-invoice-dollar"></i> Utility Bills</h1>
+      <div class="header-buttons">
+        <button (click)="generateReport()" class="report-button">
+          <span class="button-icon"><i class="fas fa-file-pdf"></i></span>
+          <span class="button-text">Generate Report</span>
+        </button>
+        <button (click)="navigateToAdd()" class="add-button">
+          <span class="button-icon"><i class="fas fa-plus"></i></span>
+          <span class="button-text">Add New Bill</span>
+        </button>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-card">
+        <div class="stat-value">{{ getTotalDue() | currency }}</div>
+        <div class="stat-label">Total Due</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ getPastDueCount() }}</div>
+        <div class="stat-label">Past Due</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ getUpcomingCount() }}</div>
+        <div class="stat-label">Upcoming</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error message -->
+  <div *ngIf="error" class="error-banner">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>{{ error }}</span>
+    <button class="close-button" (click)="error = ''"><i class="fas fa-times"></i></button>
+  </div>
+
+  <!-- Main content area -->
+  <div class="bills-content">
+    <!-- Loading state -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loader-ring">
+        <div></div><div></div><div></div><div></div>
+      </div>
+      <p>Loading your bills...</p>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && bills.length === 0" class="empty-state">
+      <div class="empty-illustration">
+        <i class="far fa-file-alt"></i>
+      </div>
+      <h2>No Bills Yet</h2>
+      <p>You haven't added any utility bills to track yet. Start managing your expenses by adding your first bill.</p>
+      <button (click)="navigateToAdd()" class="primary-button">
+        <i class="fas fa-plus"></i> Add Your First Bill
+      </button>
+    </div>
+
+    <!-- Bills dashboard when there are bills -->
+    <ng-container *ngIf="!loading && bills.length > 0">
+      <!-- Quick filters -->
+      <div class="filter-section">
+        <div class="search-container">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search bills" class="search-input" [formControl]="searchControl">
+          <button *ngIf="searchControl.value" class="clear-search" (click)="clearSearch()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="filter-tabs">
+          <button class="tab" [class.active]="isActiveFilter('all')" (click)="setFilter('all')">All</button>
+          <button class="tab" [class.active]="isActiveFilter('upcoming')" (click)="setFilter('upcoming')">Upcoming</button>
+          <button class="tab" [class.active]="isActiveFilter('pastDue')" (click)="setFilter('pastDue')">Past Due</button>
+          <button class="tab" [class.active]="isActiveFilter('paid')" (click)="setFilter('paid')">Paid</button>
+        </div>
+        <button class="filter-button" (click)="openFilterModal()">
+          <i class="fas fa-filter"></i> Filters
+        </button>
+      </div>
+
+      <!-- No results message -->
+      <div *ngIf="filteredBills.length === 0" class="no-results">
+        <i class="fas fa-search"></i>
+        <h3>No bills match your search</h3>
+        <p>Try adjusting your search term or filters</p>
+        <button class="secondary-button" (click)="clearSearch(); setFilter('all')">
+          Clear All Filters
+        </button>
+      </div>
+
+      <!-- Card view for smaller screens -->
+      <div *ngIf="filteredBills.length > 0" class="bills-card-view">
+        <div *ngFor="let bill of filteredBills" class="bill-card" [ngClass]="getDueDateClass(bill)">
+          <div class="card-header">
+            <div class="bill-type">
+              <div class="type-icon" [ngClass]="getUtilityTypeLabel(bill.type).toLowerCase()">
+                <i class="fas" [ngClass]="{
+                  'fa-bolt': bill.type === 0,
+                  'fa-tint': bill.type === 1, 
+                  'fa-fire': bill.type === 2,
+                  'fa-wifi': bill.type === 3,
+                  'fa-phone': bill.type === 4,
+                  'fa-file-invoice': bill.type === 5
+                }"></i>
+              </div>
+              <span class="type-name">{{ getUtilityTypeLabel(bill.type) }}</span>
+            </div>
+            <div class="bill-status" [ngClass]="{
+              'status-paid': bill.isPaid,
+              'status-past-due': isPastDue(bill.dueDate),
+              'status-upcoming': !bill.isPaid && !isPastDue(bill.dueDate)
+            }">
+              {{ bill.isPaid ? 'Paid' : (isPastDue(bill.dueDate) ? 'Past Due' : 'Upcoming') }}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bill-provider">{{ bill.providerName || 'N/A' }}</div>
+            <div class="bill-amount">{{ bill.amount | currency: bill.currency }}</div>
+            <div class="bill-date">
+              <i class="far fa-calendar-alt"></i> Due: {{ bill.dueDate | date: 'MMM d, y' }}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="action-button view" (click)="viewBillDetails(bill)" title="View Details">
+              <i class="far fa-eye"></i>
+            </button>
+            <button *ngIf="!bill.isPaid" class="action-button pay" (click)="markAsPaid(bill.id || '')" title="Mark as Paid">
+              <i class="fas fa-check"></i>
+            </button>
+            <button class="action-button edit" (click)="navigateToEdit(bill.id || '')" title="Edit Bill">
+              <i class="far fa-edit"></i>
+            </button>
+            <button class="action-button delete" (click)="deleteBill(bill.id || '')" title="Delete Bill">
+              <i class="far fa-trash-alt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table view for larger screens -->
+      <div *ngIf="filteredBills.length > 0" class="bills-table-view">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Provider</th>
+              <th>Amount</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let bill of filteredBills" [ngClass]="getDueDateClass(bill)">
+              <td>
+                <div class="bill-type-cell">
+                  <div class="type-icon" [ngClass]="getUtilityTypeLabel(bill.type).toLowerCase()">
+                    <i class="fas" [ngClass]="{
+                      'fa-bolt': bill.type === 0,
+                      'fa-tint': bill.type === 1,
+                      'fa-fire': bill.type === 2,
+                      'fa-wifi': bill.type === 3,
+                      'fa-phone': bill.type === 4,
+                      'fa-file-invoice': bill.type === 5
+                    }"></i>
+                  </div>
+                  <span>{{ getUtilityTypeLabel(bill.type) }}</span>
+                </div>
+              </td>
+              <td>{{ bill.providerName || 'N/A' }}</td>
+              <td class="amount-cell">{{ bill.amount | currency: bill.currency }}</td>
+              <td>{{ bill.dueDate | date: 'MMM d, y' }}</td>
+              <td>
+                <span class="status-pill" [ngClass]="{
+                  'status-paid': bill.isPaid,
+                  'status-past-due': isPastDue(bill.dueDate),
+                  'status-upcoming': !bill.isPaid && !isPastDue(bill.dueDate)
+                }">
+                  {{ bill.isPaid ? 'Paid' : (isPastDue(bill.dueDate) ? 'Past Due' : 'Upcoming') }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button class="action-button view" (click)="viewBillDetails(bill)" title="View Details">
+                    <i class="far fa-eye"></i>
+                  </button>
+                  <button *ngIf="!bill.isPaid" class="action-button pay" (click)="markAsPaid(bill.id || '')" title="Mark as Paid">
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <button class="action-button edit" (click)="navigateToEdit(bill.id || '')" title="Edit Bill">
+                    <i class="far fa-edit"></i>
+                  </button>
+                  <button class="action-button delete" (click)="deleteBill(bill.id || '')" title="Delete Bill">
+                    <i class="far fa-trash-alt"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </div>
+</div>

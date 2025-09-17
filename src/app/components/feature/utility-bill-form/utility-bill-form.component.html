@@ -1,0 +1,161 @@
+<div class="bill-form-container">
+    <h2>{{ isEditMode ? 'Edit Bill' : 'Add New Bill' }}</h2>
+    <div *ngIf="loading" class="loading-overlay">
+      <div class="spinner-border" role="status">
+        <span class="sr-only">Loading...</span>
+      </div>
+    </div>
+    
+    <form [formGroup]="billForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="type" class="required">Utility Type</label>
+            <div class="input-with-icon">
+              <i class="fa fa-plug"></i>
+              <select id="type" formControlName="type" class="form-control" [class.is-invalid]="billForm.get('type')?.invalid && billForm.get('type')?.touched">
+                <option *ngFor="let type of utilityTypes" [value]="type.value">
+                  {{ type.label }}
+                </option>
+              </select>
+            </div>
+            <div *ngIf="billForm.get('type')?.invalid && billForm.get('type')?.touched" class="text-danger">
+              Utility type is required
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="providerName">Provider Name</label>
+            <div class="input-with-icon">
+              <i class="fa fa-building"></i>
+              <input type="text" id="providerName" formControlName="providerName" class="form-control" 
+                     placeholder="e.g. City Power Co.">
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="amount" class="required">Amount</label>
+            <div class="input-with-icon">
+              <i class="fa fa-dollar-sign"></i>
+              <input type="number" id="amount" formControlName="amount" class="form-control" 
+                     [class.is-invalid]="billForm.get('amount')?.invalid && billForm.get('amount')?.touched"
+                     step="0.01" min="0.01" placeholder="0.00">
+            </div>
+            <div *ngIf="billForm.get('amount')?.invalid && billForm.get('amount')?.touched" class="text-danger">
+              Valid amount is required
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="currency" class="required">Currency</label>
+            <div class="input-with-icon">
+              <i class="fa fa-money-bill"></i>
+              <select id="currency" formControlName="currency" class="form-control"
+                      [class.is-invalid]="billForm.get('currency')?.invalid && billForm.get('currency')?.touched">
+                <option *ngFor="let currency of currencies" [value]="currency">{{ currency }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="description">Description</label>
+            <div class="input-with-icon">
+              <i class="fa fa-align-left"></i>
+              <input type="text" id="description" formControlName="description" class="form-control" 
+                     placeholder="e.g. Monthly electricity bill">
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="meterReading">Meter Reading</label>
+            <div class="input-with-icon">
+              <i class="fa fa-tachometer-alt"></i>
+              <input type="number" id="meterReading" formControlName="meterReading" class="form-control" 
+                     placeholder="e.g. 1234">
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="billDate" class="required">Bill Date</label>
+            <div class="input-with-icon">
+              <i class="fa fa-calendar"></i>
+              <input type="date" id="billDate" formControlName="billDate" class="form-control"
+                     [class.is-invalid]="billForm.get('billDate')?.invalid && billForm.get('billDate')?.touched">
+            </div>
+            <div *ngIf="billForm.get('billDate')?.invalid && billForm.get('billDate')?.touched" class="text-danger">
+              Bill date is required
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="dueDate" class="required">Due Date</label>
+            <div class="input-with-icon">
+              <i class="fa fa-calendar-check"></i>
+              <input type="date" id="dueDate" formControlName="dueDate" class="form-control"
+                     [class.is-invalid]="billForm.get('dueDate')?.invalid && billForm.get('dueDate')?.touched">
+            </div>
+            <div *ngIf="billForm.get('dueDate')?.invalid && billForm.get('dueDate')?.touched" class="text-danger">
+              Due date is required
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="consumptionUnits">Consumption Units</label>
+            <div class="input-with-icon">
+              <i class="fa fa-ruler"></i>
+              <input type="text" id="consumptionUnits" formControlName="consumptionUnits" class="form-control" 
+                     placeholder="e.g. kWh, gallons">
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="form-check">
+            <input type="checkbox" id="isPaid" formControlName="isPaid" class="form-check-input">
+            <label for="isPaid" class="form-check-label">Already Paid</label>
+          </div>
+          
+          <div *ngIf="billForm.get('isPaid')?.value" class="form-group mt-3">
+            <label for="paidDate">Payment Date</label>
+            <div class="input-with-icon">
+              <i class="fa fa-calendar-check"></i>
+              <input type="date" id="paidDate" formControlName="paidDate" class="form-control">
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="billForm.invalid || loading">
+          {{ isEditMode ? 'Update' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
